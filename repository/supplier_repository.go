@@ -1,0 +1,57 @@
+package repository
+
+import (
+	"bssuppliers_nursery/models"
+
+	"github.com/google/uuid"
+	"gorm.io/gorm"
+)
+
+type SupplierRepository interface {
+	Create(supplier *models.Supplier) error
+	List(limit, offset int) ([]models.Supplier, error)
+	GetByID(id uuid.UUID) (*models.Supplier, error)
+	Update(supplier *models.Supplier) error
+	Delete(id uuid.UUID) error
+}
+
+type supplierRepository struct {
+	db *gorm.DB
+}
+
+func NewSupplierRepository(db *gorm.DB) SupplierRepository {
+	return &supplierRepository{db: db}
+}
+
+func (r *supplierRepository) Create(supplier *models.Supplier) error {
+	return r.db.Create(supplier).Error
+}
+
+func (r *supplierRepository) List(limit, offset int) ([]models.Supplier, error) {
+	var suppliers []models.Supplier
+	query := r.db.Model(&models.Supplier{}).Order("created_at DESC")
+	if limit > 0 {
+		query = query.Limit(limit)
+	}
+	if offset > 0 {
+		query = query.Offset(offset)
+	}
+	return suppliers, query.Find(&suppliers).Error
+}
+
+func (r *supplierRepository) GetByID(id uuid.UUID) (*models.Supplier, error) {
+	var supplier models.Supplier
+	err := r.db.First(&supplier, "id = ?", id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &supplier, nil
+}
+
+func (r *supplierRepository) Update(supplier *models.Supplier) error {
+	return r.db.Save(supplier).Error
+}
+
+func (r *supplierRepository) Delete(id uuid.UUID) error {
+	return r.db.Delete(&models.Supplier{}, "id = ?", id).Error
+}

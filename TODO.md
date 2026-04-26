@@ -1,0 +1,1 @@
+8. [x] Test CRUD APIs&#10;&#10;Suppliers table created with full CRUD APIs:&#10;- GET /api/suppliers (list)&#10;- POST /api/suppliers (create, auth required)&#10;- GET /api/suppliers/:id&#10;- PATCH /api/suppliers/:id (update, auth required)&#10;- DELETE /api/suppliers/:id (delete, auth required)
